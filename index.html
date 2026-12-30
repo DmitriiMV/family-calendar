@@ -7,7 +7,7 @@
 </style>
 <header><img src="winter.png" alt=""><h1>Наши каникулы</h1></header>
 <small>28 декабря 2026 — 10 января 2027</small>
-<nav><button class="primary" id="login">Войти и выбрать таблицу</button><button id="refresh">Обновить</button><button onclick="print()">Печать</button><button id="close" onclick="location.reload()">Закрыть календарь</button></nav>
+<nav><a style="border-radius:10px;background:#14564c;color:white;text-decoration:none;padding:12px 18px;font-weight:600" href="https://script.google.com/macros/s/AKfycbzSChk1YsmiGov0noQPXgWpk2ryAGVM006ZzSq-IZB2f2YOKbzn71-rIpKlEL7XkBNFrg/exec" rel="noreferrer">Открыть семейный календарь ↗</a><button hidden class="primary" id="login">Войти и выбрать таблицу</button><button hidden id="refresh">Обновить</button><button onclick="print()">Печать черновика</button><button hidden id="close" onclick="location.reload()">Закрыть календарь</button></nav><small>Для общих планов войдите в Google с аккаунтом, которому открыт доступ к таблице.</small>
 <p role="status" id="msg">Загрузка календаря…</p><main></main>
 <dialog><form><label>День<input type="date" min="2026-12-28" max="2027-01-10" required id="day"></label><label>Время или часть дня<input placeholder="Утро или 12:00–14:00" maxlength="40" id="when"></label><label>Планы<textarea id="what" maxlength="600" required></textarea></label><nav><button class="primary">Сохранить</button><button type="button" id="remove">Удалить</button><button type="button" id="cancel">Отмена</button></nav><p id="error"></p></form></dialog>
-<script src="config.js"></script><script async src="https://accounts.google.com/gsi/client"></script><script async src="https://apis.google.com/js/api.js"></script><script src="app.js"></script></html>
+<script src="config.js"></script><script src="app.js?v=2"></script></html>
