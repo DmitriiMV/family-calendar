@@ -9,7 +9,7 @@ function draw(){
   box.append(title);$('main').append(box);
   for(const item of events.values()){
    if(item[1]!==date||item[4]==='DELETE')continue;
-   const btn=document.createElement('button');btn.textContent=item.slice(2,4).filter(Boolean).join('\n');btn.onclick=()=>edit(item);box.append(btn)
+   const btn=document.createElement('button');if(item[2]){const time=document.createElement('strong');time.className='event-time';time.textContent=item[2];btn.append(time)}btn.append(document.createTextNode(item[3]||''));btn.onclick=()=>edit(item);box.append(btn)
   }
   const add=document.createElement('button');add.className='add';add.textContent='+ Добавить';add.onclick=()=>edit(['',date,'','']);box.append(add)
  }
@@ -50,13 +50,13 @@ async function save(del){
   if(editing[0]&&JSON.stringify((await read()).get(id))!==JSON.stringify(editing))throw Error('Запись уже изменили. Скопируйте свой текст, закройте окно и обновите календарь.');
   await request([id,$('#day').value,$('#when').value,text,del?'DELETE':'SET']);
   written=true;dlg.close();events=await read();draw();msg(url==='local'?'Сохранено. '+draft:'Сохранено в Google Таблицах')
- }catch(e){if(written)msg('Сохранено. Нажмите «Обновить».');else $('#error').textContent=e.message+' Если связь прервалась, проверьте таблицу перед повтором.'}
+ }catch(e){if(written)msg('Сохранено. Перезагрузите страницу.');else $('#error').textContent=e.message+' Если связь прервалась, проверьте таблицу перед повтором.'}
  finally{busy=false}
 }
 $('form').onsubmit=e=>{e.preventDefault();save(false)};
 $('#remove').onclick=()=>save(true);$('#cancel').onclick=()=>{if(!busy)dlg.close()};
 dlg.oncancel=e=>{if(busy)e.preventDefault()};
-$('#refresh').onclick=refresh;
+
 $('#login').onclick=()=>{
  if(busy)return;
  if(!CLIENT_ID.endsWith('.apps.googleusercontent.com'))return msg('Заполните config.js');
@@ -76,6 +76,6 @@ const draft='Личный черновик · Записи хранятся то
 if(!CLIENT_ID.endsWith('.apps.googleusercontent.com')){
  $('#login').hidden=true;
  $('#close').hidden=true;
- $('#refresh').hidden=true;
+ 
  url='local';refresh();
 }
