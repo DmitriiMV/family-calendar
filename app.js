@@ -9,14 +9,19 @@ function draw(){
   const fixed=date<'2026-12-31';if(fixed){title.textContent+=' 🔒';title.title='Только для чтения';box.style.background='#f5f7f6'}box.append(title);$('main').append(box);
   for(const item of events.values()){
    if(item[1]!==date||item[4]==='DELETE')continue;
-   const btn=document.createElement('button');if(item[2]){const time=document.createElement('strong');time.className='event-time';time.textContent=item[2];btn.append(time)}btn.append(document.createTextNode(item[3]||''));btn.disabled=fixed;if(fixed){btn.style.cursor='default';btn.style.color='#45605a';btn.style.background='#e6eeeb'}btn.onclick=()=>edit(item);box.append(btn)
+   const btn=document.createElement('button');if(item[2]){const time=document.createElement('strong');time.className='event-time';time.textContent=item[2];btn.append(time)}btn.append(document.createTextNode(item[3]||''));btn.title=item[5]||'';btn.disabled=fixed&&!item[5];if(fixed){btn.style.cursor='default';btn.style.color='#45605a';btn.style.background='#e6eeeb'}btn.onclick=()=>edit(item);box.append(btn)
   }
   if(fixed)continue;const add=document.createElement('button');add.className='add';add.textContent='+ Добавить';add.onclick=()=>edit(['',date,'','']);box.append(add)
  }
 }
-function edit(row){if(row[1]<'2026-12-31')return;
+function showLinks(){
+ const links=$('#links');links.replaceChildren();
+ for(const part of $('#note').value.match(/https?:\/\/[^\s<>"']+/gi)||[]){
+ try{const u=new URL(part);const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть · '+u.host;a.style.display='block';links.append(a)}catch{}
+ }}
+function edit(row){const fixed=row[1]<'2026-12-31';
  if(!ready||busy)return msg('Дождитесь загрузки таблицы');
- editing=row;$('#day').value=row[1];$('#when').value=row[2]||'';$('#what').value=row[3]||'';$('#remove').hidden=!row[0];$('#error').textContent='';dlg.showModal()
+ editing=row;if($('#note')){$('#note').value=row[5]||'';$('#note').oninput=showLinks;showLinks();for(const el of dlg.querySelectorAll('input,textarea'))el.readOnly=fixed;dlg.querySelector('.primary').hidden=fixed;}$('#day').value=row[1];$('#when').value=row[2]||'';$('#what').value=row[3]||'';$('#remove').hidden=fixed||!row[0];$('#error').textContent='';dlg.showModal()
 }
 async function request(row){
  if(url==="local"){const key="family-calendar.2027.draft";const values=JSON.parse(localStorage.getItem(key)||"null")||[["id","date","time","text","action"]];if(row){const pos=values.findIndex(v=>v[0]===row[0]);if(pos>0)values.splice(pos,1);if(row[4]!=="DELETE")values.push(row);localStorage.setItem(key,JSON.stringify(values))}return {values}}
@@ -26,7 +31,7 @@ async function request(row){
 }
 async function read(){
  const {values=[]}=await request();
- if(values[0]?.join('|')!=='id|date|time|text|action')throw Error('Проверьте заголовки Events!A1:E1.');
+ if(values[0]?.slice(0,5).join('|')!=='id|date|time|text|action')throw Error('Проверьте заголовки Events!A1:E1.');
  const map=new Map();
  for(const row of values.slice(1))if(row[0])map.set(row[0],row);
  return map
@@ -48,7 +53,7 @@ async function save(del){if(editing[1]<'2026-12-31'||$('#day').value<'2026-12-31
  try{
   const id=editing[0]||crypto.randomUUID();
   if(editing[0]&&JSON.stringify((await read()).get(id))!==JSON.stringify(editing))throw Error('Запись уже изменили. Скопируйте свой текст, закройте окно и обновите календарь.');
-  await request([id,$('#day').value,$('#when').value,text,del?'DELETE':'SET']);
+  await request([id,$('#day').value,$('#when').value,text,del?'DELETE':'SET',$('#note')?.value.trim()||'']);
   written=true;dlg.close();events=await read();draw();msg(url==='local'?'Сохранено. '+draft:'Сохранено в Google Таблицах')
  }catch(e){if(written)msg('Сохранено. Перезагрузите страницу.');else $('#error').textContent=e.message+' Если связь прервалась, проверьте таблицу перед повтором.'}
  finally{busy=false}
@@ -66,7 +71,7 @@ $('#login').onclick=()=>{
  ready=false;url='';events.clear();draw();token=r.access_token;
  gapi.load('picker',()=>new google.picker.PickerBuilder().setAppId(PROJECT_NUMBER).setDeveloperKey(PICKER_KEY).setOAuthToken(token).addView(google.picker.ViewId.SPREADSHEETS).setCallback(data=>{
  if(data.action==='picked'){
- url='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(data.docs[0].id)+'/values/Events!A1:E';refresh()
+ url='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(data.docs[0].id)+'/values/Events!A1:F';refresh()
  }
  }).build().setVisible(true))
  }}).requestAccessToken()
