@@ -14,6 +14,14 @@ function draw(){
   if(fixed)continue;const add=document.createElement('button');add.className='add';add.textContent='+ Добавить';add.onclick=()=>edit(['',date,'','']);box.append(add)
  }
 }
+const picker=$('#when').parentElement;
+picker.innerHTML='<span>Время</span><select id="mode" style="display:block;width:100%;font:inherit;color:inherit;padding:10px;border:1px solid #aac3bf;border-radius:9px;margin:5px 0 12px"><option value="">Без времени</option><option>Утро</option><option>День</option><option>Вечер</option><option value="at">Точное время</option><option value="range">Интервал</option><option value="original" hidden></option></select>';
+picker.insertAdjacentHTML('afterend','<div style="display:flex;gap:12px"><label style="flex:1;min-width:0" id="startBox"><span id="startName">Начало</span><input type="time" id="startAt"></label><label style="flex:1;min-width:0" id="endBox">Конец<input type="time" id="endAt"></label></div>');
+const mode=$('#mode'),startAt=$('#startAt'),endAt=$('#endAt');
+function timeFields(){const range=mode.value==='range',need=range||mode.value==='at';$('#startBox').hidden=!need;$('#endBox').hidden=!range;startAt.required=need;endAt.required=range;$('#startName').textContent=range?'Начало':'Точное время';$('#error').textContent=''}
+mode.onchange=timeFields;
+function setTime(value,fixed){const t=(value||'').trim(),m=t.match(/^([01]?[0-9]|2[0-3]):([0-5][0-9]) *(?:[–—-] *([01]?[0-9]|2[0-3]):([0-5][0-9]))?$/);mode.disabled=fixed;mode.value=m?(m[3]?'range':'at'):['','Утро','День','Вечер'].includes(t)?t:'original';mode.querySelector('[value=original]').textContent=t||'Без времени';startAt.value=m?m[1].padStart(2,'0')+':'+m[2]:'';endAt.value=m&&m[3]?m[3].padStart(2,'0')+':'+m[4]:'';timeFields()}
+function getTime(){if(mode.value==='original')return editing[2];if(mode.value==='at')return startAt.value;if(mode.value==='range')return startAt.value+'–'+endAt.value;return mode.value}
 function showLinks(){
  const links=$('#links');links.replaceChildren();
  for(const part of $('#note').value.match(/https?:\/\/[^\s<>"']+/gi)||[]){
@@ -21,7 +29,7 @@ function showLinks(){
  }}
 function edit(row){const fixed=row[1]<'2026-12-31';
  if(!ready||busy)return msg('Дождитесь загрузки таблицы');
- editing=row;if($('#note')){$('#note').value=row[5]||'';$('#note').oninput=showLinks;showLinks();for(const el of dlg.querySelectorAll('input,textarea'))el.readOnly=fixed;dlg.querySelector('.primary').hidden=fixed;}$('#day').value=row[1];$('#when').value=row[2]||'';$('#what').value=row[3]||'';$('#remove').hidden=fixed||!row[0];$('#error').textContent='';dlg.showModal()
+ editing=row;if($('#note')){$('#note').value=row[5]||'';$('#note').oninput=showLinks;showLinks();for(const el of dlg.querySelectorAll('input,textarea'))el.readOnly=fixed;dlg.querySelector('.primary').hidden=fixed;}$('#day').value=row[1];setTime(row[2],fixed);$('#what').value=row[3]||'';$('#remove').hidden=fixed||!row[0];$('#error').textContent='';dlg.showModal()
 }
 async function request(row){
  if(url==="local"){const key="family-calendar.2027.draft";const values=JSON.parse(localStorage.getItem(key)||"null")||[["id","date","time","text","action"]];if(row){const pos=values.findIndex(v=>v[0]===row[0]);if(pos>0)values.splice(pos,1);if(row[4]!=="DELETE")values.push(row);localStorage.setItem(key,JSON.stringify(values))}return {values}}
@@ -43,7 +51,7 @@ async function refresh(){
  try{events=await read();ready=true;draw();msg(url==='local'?draft:'Обновлено в '+new Date().toLocaleTimeString('ru'))}
  catch(e){msg(e.message)}finally{busy=false}
 }
-async function save(del){if(editing[1]<'2026-12-31'||$('#day').value<'2026-12-31')return;
+async function save(del){if(!del&&mode.value==='range'&&endAt.value<=startAt.value){$('#error').textContent='Конец должен быть позже начала.';endAt.focus();return;}if(editing[1]<'2026-12-31'||$('#day').value<'2026-12-31')return;
  if(busy)return;
  const text=$('#what').value.trim();
  if(!del&&!text)return;
@@ -53,7 +61,7 @@ async function save(del){if(editing[1]<'2026-12-31'||$('#day').value<'2026-12-31
  try{
   const id=editing[0]||crypto.randomUUID();
   if(editing[0]&&JSON.stringify((await read()).get(id))!==JSON.stringify(editing))throw Error('Запись уже изменили. Скопируйте свой текст, закройте окно и обновите календарь.');
-  await request([id,$('#day').value,$('#when').value,text,del?'DELETE':'SET',$('#note')?.value.trim()||'']);
+  await request([id,$('#day').value,getTime(),text,del?'DELETE':'SET',$('#note')?.value.trim()||'']);
   written=true;dlg.close();events=await read();draw();msg(url==='local'?'Сохранено. '+draft:'Сохранено в Google Таблицах')
  }catch(e){if(written)msg('Сохранено. Перезагрузите страницу.');else $('#error').textContent=e.message+' Если связь прервалась, проверьте таблицу перед повтором.'}
  finally{busy=false}
