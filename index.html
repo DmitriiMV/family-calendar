@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наши каникулы</title>
+<style>
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:16px;font:16px system-ui;color:#164e44}header,nav{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}img{width:min(490px,100%)}h1{font: bold clamp(26px,4vw,48px) Georgia;margin:0}button,input,textarea{font:inherit;padding:10px;border:1px solid #aac3bf;border-radius:9px;background:white;color:inherit}button{cursor:pointer}button:hover,button.primary{background:#15584c;color:white}main{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}article{min-width:0;padding:9px;border:1px solid #b1cdc4;border-radius:10px;min-height:180px}article button{width:100%;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:14px;background:#eff7f3;border:0}b,#msg{color:#ab302b}#msg{text-align:center}dialog{border:none;border-radius:16px;width:min(94%,400px);color:inherit}dialog::backdrop{background:#1238}input,textarea{width:100%;margin:5px 0 12px}textarea{height:110px}small{display:block;text-align:center;margin:10px}
+@media screen and (max-width:900px){main{grid-template-columns:repeat(2,1fr)}article{min-height:120px}}
+@media print{@page{size:A4 landscape;margin:9mm}nav,#msg,.add,small{display:none}body{padding:0}img{width:38%}article{min-height:65mm}article button{padding:3px}main{font-size:13px}}
+</style>
+<header><img src="winter.png" alt=""><h1>Наши каникулы</h1></header>
+<small>28 декабря 2026 — 10 января 2027</small>
+<nav><button class="primary" id="login">Войти и выбрать таблицу</button><button id="refresh">Обновить</button><button onclick="print()">Печать</button><button id="close" onclick="location.reload()">Закрыть календарь</button></nav>
+<p role="status" id="msg">Загрузка календаря…</p><main></main>
+<dialog><form><label>День<input type="date" min="2026-12-28" max="2027-01-10" required id="day"></label><label>Время или часть дня<input placeholder="Утро или 12:00–14:00" maxlength="40" id="when"></label><label>Планы<textarea id="what" maxlength="600" required></textarea></label><nav><button class="primary">Сохранить</button><button type="button" id="remove">Удалить</button><button type="button" id="cancel">Отмена</button></nav><p id="error"></p></form></dialog>
+<script src="config.js"></script><script async src="https://accounts.google.com/gsi/client"></script><script async src="https://apis.google.com/js/api.js"></script><script src="app.js"></script></html>
