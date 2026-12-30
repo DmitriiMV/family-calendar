@@ -6,15 +6,15 @@ function draw(){
  for(const date of days){
   const box=document.createElement('article'),title=document.createElement('b');
   title.textContent=new Date(date).toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
-  box.append(title);$('main').append(box);
+  const fixed=date<'2026-12-31';if(fixed){title.textContent+=' 🔒';title.title='Только для чтения';box.style.background='#f5f7f6'}box.append(title);$('main').append(box);
   for(const item of events.values()){
    if(item[1]!==date||item[4]==='DELETE')continue;
-   const btn=document.createElement('button');if(item[2]){const time=document.createElement('strong');time.className='event-time';time.textContent=item[2];btn.append(time)}btn.append(document.createTextNode(item[3]||''));btn.onclick=()=>edit(item);box.append(btn)
+   const btn=document.createElement('button');if(item[2]){const time=document.createElement('strong');time.className='event-time';time.textContent=item[2];btn.append(time)}btn.append(document.createTextNode(item[3]||''));btn.disabled=fixed;if(fixed){btn.style.cursor='default';btn.style.color='#45605a';btn.style.background='#e6eeeb'}btn.onclick=()=>edit(item);box.append(btn)
   }
-  const add=document.createElement('button');add.className='add';add.textContent='+ Добавить';add.onclick=()=>edit(['',date,'','']);box.append(add)
+  if(fixed)continue;const add=document.createElement('button');add.className='add';add.textContent='+ Добавить';add.onclick=()=>edit(['',date,'','']);box.append(add)
  }
 }
-function edit(row){
+function edit(row){if(row[1]<'2026-12-31')return;
  if(!ready||busy)return msg('Дождитесь загрузки таблицы');
  editing=row;$('#day').value=row[1];$('#when').value=row[2]||'';$('#what').value=row[3]||'';$('#remove').hidden=!row[0];$('#error').textContent='';dlg.showModal()
 }
@@ -38,7 +38,7 @@ async function refresh(){
  try{events=await read();ready=true;draw();msg(url==='local'?draft:'Обновлено в '+new Date().toLocaleTimeString('ru'))}
  catch(e){msg(e.message)}finally{busy=false}
 }
-async function save(del){
+async function save(del){if(editing[1]<'2026-12-31'||$('#day').value<'2026-12-31')return;
  if(busy)return;
  const text=$('#what').value.trim();
  if(!del&&!text)return;
