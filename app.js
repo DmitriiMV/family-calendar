@@ -72,7 +72,7 @@ $('#login').onclick=()=>{
  }}).requestAccessToken()
 };
 setInterval(()=>{if(ready&&!document.hidden)refresh()},60000);
-const draft='Личный черновик · Записи хранятся только в этом браузере. Синхронизация с Google Таблицами пока недоступна.';
+const draft='Личный черновик · Записи хранятся только в этом браузере. В общий календарь они не переносятся.';
 if(!CLIENT_ID.endsWith('.apps.googleusercontent.com')){
  $('#login').hidden=true;
  $('#close').hidden=true;
